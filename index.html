@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Birthday Love Reveal ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+
+/* BASE */
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Poppins', sans-serif;
+    background:#050816;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* BACKGROUND */
+.bg{
+    position:absolute;
+    inset:0;
+    background-image:url("https://onlockscreen.app/wallpapers/pastel-clouds-dreamscape-wallpaper-87694f");
+    background-size:cover;
+    background-position:center;
+    filter:brightness(0.4) blur(1px);
+    animation:zoomBg 12s infinite alternate;
+}
+
+@keyframes zoomBg{
+    from{transform:scale(1);}
+    to{transform:scale(1.1);}
+}
+
+/* PARTICLES */
+.particles{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+
+.particles span{
+    position:absolute;
+    width:12px;
+    height:12px;
+    background:rgba(255,45,85,0.6);
+    border-radius:50%;
+    animation:floatUp 10s linear infinite;
+}
+
+@keyframes floatUp{
+    from{transform:translateY(100vh) scale(0.5);opacity:0;}
+    50%{opacity:1;}
+    to{transform:translateY(-10vh) scale(1.2);opacity:0;}
+}
+
+/* GAME */
+.game{
+    width:95%;
+    max-width:900px;
+    height:90vh;
+    background:rgba(255,255,255,0.05);
+    border-radius:30px;
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,0.1);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* HEART (FIXED WORKING CENTER) */
+.heart{
+    width:150px;
+    height:150px;
+    background:#ff2d55;
+
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%) rotate(45deg);
+
+    cursor:pointer;
+    z-index:10;
+}
+
+.heart::before,
+.heart::after{
+    content:"";
+    width:150px;
+    height:150px;
+    background:#ff2d55;
+    border-radius:50%;
+    position:absolute;
+}
+
+.heart::before{top:-75px;left:0;}
+.heart::after{left:-75px;top:0;}
+
+/* COUNTDOWN */
+.countdown{
+    position:absolute;
+    font-size:5rem;
+    font-weight:800;
+    color:white;
+    display:none;
+    z-index:20;
+}
+
+/* CONTENT */
+.content{
+    display:none;
+    text-align:center;
+    color:white;
+    width:90%;
+}
+
+.content img{
+    width:160px;
+    height:160px;
+    object-fit:cover;
+    border-radius:20px;
+    border:3px solid #ff2d55;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:#ff2d55;
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* POPUP */
+.popup{
+    position:absolute;
+    background:white;
+    color:black;
+    padding:10px 15px;
+    border-radius:15px;
+    font-size:0.9rem;
+    opacity:0;
+    transition:0.3s;
+}
+
+.popup.show{opacity:1;}
+
+/* GAME SCREEN */
+.gameScreen{
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    width:100%;
+    height:100%;
+}
+
+/* CAKES */
+.cake{
+    position:absolute;
+    font-size:35px;
+    cursor:pointer;
+    animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+    from{transform:translateY(-50px);}
+    to{transform:translateY(110vh);}
+}
+
+/* LETTER */
+.letter{
+    display:none;
+    text-align:center;
+    color:white;
+}
+
+.letter img{
+    width:100%;
+    max-width:500px;
+    border-radius:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="game">
+
+<div class="countdown" id="countdown"></div>
+
+<div class="heart" id="heart" onclick="startCountdown()"></div>
+
+<!-- STORY -->
+<div class="content" id="content">
+
+    <img id="mainImg"
+    src="https://lh3.googleusercontent.com/d/1ZP7VFwUZmPSeEaClB8LKPwqT3P-iRcVl">
+
+    <h1>💖 HI BDAY BOY</h1>
+    <p id="text">Tap to see my messages ❤️</p>
+
+    <button onclick="nextStep()">NEXT ➜</button>
+
+</div>
+
+<div class="popup" id="popup"></div>
+
+<!-- GAME -->
+<div class="gameScreen" id="gameScreen">
+
+    <h2>🎂 Catch 3 Cakes in 20 Seconds</h2>
+    <h3>Score: <span id="score">0</span></h3>
+
+    <button onclick="startGame()">START GAME</button>
+
+</div>
+
+<!-- LETTER -->
+<div class="letter" id="letter">
+
+    <h2>💌HAPPY BIRTHDAY LOVE</h2>
+
+    <img src="https://lh3.googleusercontent.com/d/1PIPA6QxSkytOz-cVD5GC_yg40gkwbJk_">
+
+</div>
+
+</div>
+
+<script>
+
+let step = 0;
+let score = 0;
+let time = 20;
+let spawn;
+let timer;
+
+/* PARTICLES */
+function createParticles(){
+    let container = document.getElementById("particles");
+
+    for(let i=0;i<25;i++){
+        let span = document.createElement("span");
+        span.style.left = Math.random()*100 + "vw";
+        span.style.animationDuration = (5 + Math.random()*5) + "s";
+        container.appendChild(span);
+    }
+}
+createParticles();
+
+/* COUNTDOWN */
+function startCountdown(){
+
+    let heart = document.getElementById("heart");
+    let countdown = document.getElementById("countdown");
+
+    heart.style.display="none";
+    countdown.style.display="block";
+
+    let num = 3;
+    countdown.innerText = num;
+
+    let t = setInterval(()=>{
+
+        num--;
+
+        if(num > 0){
+            countdown.innerText = num;
+        } else {
+            clearInterval(t);
+            countdown.innerText = "❤️";
+
+            setTimeout(()=>{
+                countdown.style.display="none";
+                document.getElementById("content").style.display="block";
+            },500);
+        }
+
+    },800);
+}
+
+/* FLOW (FIXED) */
+function nextStep(){
+
+    step++;
+
+    if(step === 1){
+        showPopup("THIS IS YOUR GF 💖");
+
+        document.getElementById("mainImg").src =
+        "https://lh3.googleusercontent.com/d/1R30uOZ30xEQUyL9TGehfzI50VT-Qrsbd";
+
+        document.getElementById("text").innerText =
+        "It's me... your girl ❤️";
+    }
+
+    else if(step === 2){
+        showPopup("I MISS YOU ❤️");
+        document.getElementById("text").innerText =
+        "You are always in my mind.";
+    }
+
+    else if(step === 3){
+        showPopup("AND I LOVE YOU 💖");
+        document.getElementById("text").innerText =
+        "Beat the game to get your letter 💌";
+
+        document.getElementById("content").style.display="none";
+        document.getElementById("gameScreen").style.display="flex";
+    }
+}
+
+/* POPUP */
+function showPopup(msg){
+    let p = document.getElementById("popup");
+    p.innerText = msg;
+    p.classList.add("show");
+    setTimeout(()=>p.classList.remove("show"),2000);
+}
+
+/* GAME */
+function startGame(){
+
+    score = 0;
+    time = 20;
+
+    document.getElementById("score").innerText = score;
+
+    timer = setInterval(()=>{
+
+        time--;
+        if(time <= 0){
+            endGame(false);
+        }
+
+    },1000);
+
+    spawn = setInterval(()=>{
+
+        let cake = document.createElement("div");
+        cake.className = "cake";
+        cake.innerText = "🍰";
+
+        cake.style.left = Math.random()*90 + "%";
+
+        cake.onclick = () => {
+            score++;
+            document.getElementById("score").innerText = score;
+            cake.remove();
+
+            if(score >= 3){
+                endGame(true);
+            }
+        };
+
+        document.body.appendChild(cake);
+        setTimeout(()=>cake.remove(),3000);
+
+    },600);
+}
+
+/* END GAME */
+function endGame(win){
+
+    clearInterval(spawn);
+    clearInterval(timer);
+
+    if(win){
+
+        confetti({
+            particleCount:500,
+            spread:180,
+            origin:{y:0.6}
+        });
+
+        setTimeout(()=>{
+
+            document.getElementById("gameScreen").style.display="none";
+
+            showPopup("I HAVE SOMETHING FOR YOU 💌");
+
+            setTimeout(()=>{
+
+                document.getElementById("content").style.display="none";
+                document.getElementById("letter").style.display="block";
+
+            },1500);
+
+        },1200);
+
+    } else {
+
+        document.getElementById("gameScreen").innerHTML = `
+        <h2>😢 it's okay</h2>
+        <p>I love you ❤️</p>
+        <p>you can try again 💖</p>
+        <button onclick="location.reload()">TRY AGAIN</button>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
